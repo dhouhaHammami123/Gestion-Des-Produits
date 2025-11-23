@@ -1,0 +1,50 @@
+﻿@model WebApplication2.Models.Category
+@{
+    ViewData["Title"] = "Créer une catégorie";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="card-header bg-primary text-white py-4 text-center">
+                    <h3 class="mb-0 fw-bold">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Créer une nouvelle catégorie
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-4"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="CategoryName" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-tag text-primary me-1"></i> Nom de la catégorie
+                            </label>
+                            <input asp-for="CategoryName" class="form-control form-control-lg shadow-sm"
+                                   placeholder="Ex: Électronique, Vêtements..." style="border-radius: 14px;" />
+                            <span asp-validation-for="CategoryName" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4" style="border-radius: 12px;">
+                                <i class="fas fa-arrow-left me-1"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5"
+                                    style="border-radius: 12px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none;">
+                                <i class="fas fa-save me-1"></i> Créer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

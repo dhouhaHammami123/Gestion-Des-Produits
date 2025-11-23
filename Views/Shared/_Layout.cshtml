@@ -1,0 +1,800 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var email = currentUser?.Email ?? "Invité";
+    var fullName = currentUser?.UserName?.Split('@')[0] ?? "Admin";
+    var firstName = fullName.Split(' ')[0];
+    var lastName = fullName.Contains(' ') ? fullName.Split(' ')[1][0] + "." : "";
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+
+    <!-- AJOUT : COMPTEUR PANIER -->
+    var cartCount = Context.Session.GetInt32("CartCount") ?? 0;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MonEcommerce</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- CSS -->
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            min-height: 100vh;
+        }
+        /* === SIDEBAR (seulement si connecté) === */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 1rem;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: 0.3s;
+            overflow-y: auto;
+        }
+
+            .sidebar .user-profile {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+                .sidebar .user-profile img {
+                    width: 80px;
+                    height: 80px;
+                    border-radius: 50%;
+                    border: 4px solid rgba(255,255,255,0.3);
+                    object-fit: cover;
+                }
+
+                .sidebar .user-profile h5 {
+                    margin: 1rem 0 0.3rem;
+                    font-weight: 600;
+                }
+        /* === NAV LINK SIDEBAR === */
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                background: rgba(255,255,255,0.2);
+                color: white;
+                transform: translateX(5px);
+            }
+
+            .nav-link i {
+                width: 25px;
+                font-size: 1.1rem;
+            }
+        /* === NAV LINK HEADER PUBLIC (NOUVEAU STYLE) === */
+        .header-nav-link {
+            color: #64748b;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .header-nav-link:hover, .header-nav-link.active {
+                background: rgba(67, 97, 238, 0.1);
+                color: var(--primary);
+            }
+
+            .header-nav-link i {
+                font-size: 1.1rem;
+            }
+        /* === HEADER FIXE === */
+        .header {
+            height: 70px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 0 2rem;
+            margin-left: @(isAuthenticated ? "260px" : "0");
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            transition: margin-left 0.3s;
+        }
+
+        .search-bar {
+            max-width: 400px;
+            position: relative;
+        }
+
+            .search-bar input {
+                width: 100%;
+                padding: 0.6rem 1rem 0.6rem 2.5rem;
+                border: 1px solid #e2e8f0;
+                border-radius: 50px;
+                font-size: 0.9rem;
+            }
+
+            .search-bar i {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #94a3b8;
+            }
+
+        .header-icons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .icon-badge {
+            position: relative;
+            cursor: pointer;
+        }
+
+            .icon-badge .badge {
+                position: absolute;
+                top: -8px;
+                right: -8px;
+                font-size: 0.65rem;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        /* === MAIN CONTENT === */
+        .main-content {
+            margin-left: @(isAuthenticated ? "260px" : "0");
+            padding: 90px 2rem 2rem;
+            min-height: 100vh;
+            transition: margin-left 0.3s;
+        }
+        /* === STATS CARDS === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            }
+
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+            }
+
+            .stat-card.products::before {
+                background: linear-gradient(90deg, #4361ee, #3f37c9);
+            }
+
+            .stat-card.categories::before {
+                background: linear-gradient(90deg, #10b981, #059669);
+            }
+
+            .stat-card.users::before {
+                background: linear-gradient(90deg, #f59e0b, #d97706);
+            }
+
+            .stat-card .icon {
+                width: 50px;
+                height: 50px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                color: white;
+                margin-bottom: 1rem;
+            }
+
+            .stat-card.products .icon {
+                background: linear-gradient(135deg, #4361ee, #3f37c9);
+            }
+
+            .stat-card.categories .icon {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+
+            .stat-card.users .icon {
+                background: linear-gradient(135deg, #f59e0b, #d97706);
+            }
+
+            .stat-card h3 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin: 0;
+                color: var(--dark);
+            }
+
+            .stat-card p {
+                margin: 0.5rem 0 0;
+                color: #64748b;
+                font-size: 0.9rem;
+            }
+        /* === RESPONSIVE === */
+        @@media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.active {
+                    transform: translateX(0);
+                }
+
+            .header, .main-content, footer {
+                margin-left: 0 !important;
+            }
+
+            .toggle-sidebar {
+                display: block !important;
+            }
+        }
+
+        .toggle-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        footer {
+            margin-left: @(isAuthenticated ? "260px" : "0");
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #64748b;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            transition: margin-left 0.3s;
+        }
+
+        @@media (max-width: 992px) {
+            footer {
+                margin-left: 0;
+            }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3) !important;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(67, 97, 238, 0.15) !important;
+        }
+
+        .badge {
+            font-weight: 600;
+        }
+        /* === MODE SOMBRE === */
+        .dark-mode {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --light: #0f172a;
+            --dark: #f1f5f9;
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+        }
+
+            .dark-mode body {
+                background: #0f172a !important;
+            }
+
+            .dark-mode .header {
+                background: #1e293b !important;
+                color: white;
+            }
+
+            .dark-mode .sidebar {
+                background: linear-gradient(180deg, #1e293b, #334155) !important;
+            }
+
+            .dark-mode .stat-card {
+                background: #1e293b !important;
+                color: white !important;
+                box-shadow: none !important;
+            }
+
+            .dark-mode input, .dark-mode .form-control {
+                background: #1e293b !important;
+                color: #f1f5f9 !important;
+                border-color: #475569 !important;
+            }
+
+            .dark-mode footer {
+                background: #1e293b !important;
+                color: #cbd5e1 !important;
+            }
+        /* Bouton flottant */
+        #chatbot-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 9999;
+        }
+
+        /* Fenêtre du chatbot */
+        #chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 25px;
+            width: 330px;
+            height: 380px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        /* Mode sombre adaptation */
+        .dark-mode #chatbot-window {
+            background: #1e293b !important;
+            color: white !important;
+        }
+
+        .chatbot-header {
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .faq-item {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .dark-mode .faq-item {
+            border-color: #334155;
+        }
+
+        .question {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .answer {
+            display: none;
+            margin-top: 5px;
+        }
+
+        /* Footer */
+        .chatbot-footer {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .dark-mode .chatbot-footer {
+            border-color: #334155;
+        }
+
+        #chatbot-input {
+            flex: 1;
+            border: 1px solid #ccc;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .dark-mode #chatbot-input {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+            color: white !important;
+        }
+
+        #chatbot-send {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            margin-left: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .msg {
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 14px;
+        }
+
+            .msg.user {
+                background: #3b82f6;
+                color: white;
+                margin-left: auto;
+            }
+
+            .msg.bot {
+                background: #e5e7eb;
+                color: #1e293b;
+            }
+
+        .dark-mode .msg.bot {
+            background: #334155;
+            color: #f1f5f9;
+        }
+
+
+    </style>
+</head>
+<body>
+    <!-- Sidebar (UNIQUEMENT si connecté) -->
+    @if (isAuthenticated)
+    {
+        <div class="sidebar" id="sidebar">
+            <div class="user-profile">
+                <img src="~/images/admin.png" alt="User">
+                <h5>@firstName @lastName</h5>
+                <p class="small">@email</p>
+            </div>
+            <nav>
+                <a href="@Url.Action("Index", "Home")" class="nav-link @(Context.Request.Path == "/" || Context.Request.Path.StartsWithSegments("/Home") ? "active" : "")">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="@Url.Action("Index", "Product")" class="nav-link @(Context.Request.Path.StartsWithSegments("/Product") ? "active" : "")">
+                    <i class="fas fa-box"></i> Produits
+                </a>
+
+                <!-- AJOUT : LIEN PANIER DANS SIDEBAR + BADGE -->
+                <a href="@Url.Action("Index", "Panier")"
+                   class="nav-link d-flex align-items-center @(Context.Request.Path.StartsWithSegments("/Panier") ? "active" : "")">
+                    <i class="fas fa-shopping-cart me-3"></i>
+                    <span class="flex-grow-1">Mon Panier</span>
+                    @if (cartCount > 0)
+                    {
+                        <span class="badge bg-warning text-dark rounded-pill" style="font-size:0.8rem;">@cartCount</span>
+                    }
+                </a>
+
+                <a href="@Url.Action("Index", "Category")" class="nav-link @(Context.Request.Path.StartsWithSegments("/Category") ? "active" : "")">
+                    <i class="fas fa-tags"></i> Catégories
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-users-cog"></i> Administration
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="CreateRole">Créer un rôle</a></li>
+                            <li><a class="dropdown-item" asp-controller="Admin" asp-action="ListRoles">Liste des rôles</a></li>
+                        </ul>
+                        <a asp-controller="Admin" asp-action="PendingReviews" class="nav-link">
+                            <i class="fas fa-clock"></i> Avis en attente
+                        </a>
+                    </div>
+                }
+            </nav>
+            <div class="mt-auto p-3">
+                <form method="post" asp-controller="Account" asp-action="Logout" class="d-grid">
+                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill d-flex align-items-center justify-content-center">
+                        <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <!-- Header -->
+    <header class="header">
+        @if (isAuthenticated)
+        {
+            <button class="toggle-sidebar" onclick="document.getElementById('sidebar')?.classList.toggle('active')">
+                <i class="fas fa-bars"></i>
+            </button>
+        }
+
+        <!-- Navigation publique (si déconnecté) -->
+        @if (!isAuthenticated)
+        {
+            <div class="d-flex align-items-center gap-3">
+                <a href="@Url.Action("Index", "Product")" class="header-nav-link @(Context.Request.Path.StartsWithSegments("/Product") ? "active" : "")">
+                    <i class="fas fa-box"></i> Produits
+                </a>
+                <a href="@Url.Action("Index", "Category")" class="header-nav-link @(Context.Request.Path.StartsWithSegments("/Category") ? "active" : "")">
+                    <i class="fas fa-tags"></i> Catégories
+                </a>
+            </div>
+        }
+        else
+        {
+            <div></div>
+        }
+
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <form class="d-flex" asp-area="" asp-controller="Product" asp-action="Search">
+                <input class="form-control me-sm-2" type="search" placeholder="Search" name="val">
+                <button class="btn btn-secondary my-2 my-sm-0" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="header-icons">
+            @if (isAuthenticated)
+            {
+                <!-- AJOUT : PANIER DANS LE HEADER + BADGE ROUGE -->
+                <a href="@Url.Action("Index", "Panier")" class="icon-badge text-dark">
+                    <i class="fas fa-shopping-cart fa-lg"></i>
+                    @if (cartCount > 0)
+                    {
+                        <span class="badge bg-danger">@cartCount</span>
+                    }
+                </a>
+
+            }
+
+            @if (isAuthenticated)
+            {
+                <div class="dropdown">
+                    
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">Profil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" asp-controller="Account" asp-action="Logout" class="d-inline">
+                                <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex gap-2">
+                    <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary btn-sm rounded-pill">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-sm rounded-pill">
+                        <i class="fas fa-user-plus"></i> Inscription
+                    </a>
+                </div>
+            }
+            <!-- Bouton Mode sombre -->
+            <button id="darkModeToggle" class="btn btn-outline-secondary rounded-pill">
+                <i class="fas fa-moon"></i>
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer>
+        &copy; 2025 - <strong>MonEcommerce</strong> • Tunis, Tunisie
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Active link
+        document.querySelectorAll('.header-nav-link, .nav-link').forEach(link => {
+            if (link.href === window.location.href) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const toggle = document.getElementById("darkModeToggle");
+            const body = document.body;
+
+            // Charger le mode sauvegardé
+            if (localStorage.getItem("darkMode") === "enabled") {
+                body.classList.add("dark-mode");
+            }
+
+            // Activer/désactiver
+            toggle.addEventListener("click", () => {
+                body.classList.toggle("dark-mode");
+
+                if (body.classList.contains("dark-mode")) {
+                    localStorage.setItem("darkMode", "enabled");
+                } else {
+                    localStorage.setItem("darkMode", "disabled");
+                }
+            });
+
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            /* --- OUVERTURE / FERMETURE CHATBOT --- */
+
+            document.getElementById("chatbot-button").onclick = () => {
+                document.getElementById("chatbot-window").style.display = "flex";
+            };
+
+            document.getElementById("chatbot-close").onclick = () => {
+                document.getElementById("chatbot-window").style.display = "none";
+            };
+
+
+            /* --- FAQ --- */
+
+            document.querySelectorAll(".faq-item .question").forEach(q => {
+                q.onclick = () => {
+                    const ans = q.nextElementSibling;
+                    ans.style.display = (ans.style.display === "block") ? "none" : "block";
+                };
+            });
+
+
+            /* --- CHATBOT IA --- */
+
+            const sendBtn = document.getElementById("chatbot-send");
+            const input = document.getElementById("chatbot-input");
+            const body = document.querySelector(".chatbot-body");
+
+            async function sendMessage() {
+
+                const question = input.value.trim();
+                if (!question) return;
+
+                // Message user
+                body.innerHTML += `
+                    <div class="msg user">${question}</div>
+                `;
+                input.value = "";
+                body.scrollTop = body.scrollHeight;
+
+                // Appel API
+                const response = await fetch("/Chatbot/Ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question })
+                });
+
+                const json = await response.json();
+
+                // Réponse IA
+                let reply;
+                if (json.error) {
+                    reply = "Erreur IA : " + json.error.message;
+                } else {
+                    reply = json.choices?.[0]?.message?.content || "Erreur IA";
+                }
+
+                body.innerHTML += `
+                    <div class="msg bot">${reply}</div>
+                `;
+                body.scrollTop = body.scrollHeight;
+            }
+
+            sendBtn.onclick = sendMessage;
+
+            input.addEventListener("keypress", function(e) {
+                if (e.key === "Enter") sendMessage();
+            });
+
+        });
+    </script>
+
+
+
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <div id="chatbot-button">
+        <i class="fas fa-robot"></i>
+    </div>
+    <div id="chatbot-window">
+        <div class="chatbot-header">
+            <span>Assistance / FAQ</span>
+            <button id="chatbot-close"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="chatbot-body">
+            <div class="faq-item">
+                <p class="question">📦 Comment suivre ma commande ?</p>
+                <p class="answer">Vous pouvez voir l’état de votre commande dans votre tableau de bord.</p>
+            </div>
+
+            <div class="faq-item">
+                <p class="question">💳 Quels moyens de paiement acceptez-vous ?</p>
+                <p class="answer">Nous acceptons Visa, MasterCard, PayPal et paiements à la livraison.</p>
+            </div>
+
+            <div class="faq-item">
+                <p class="question">↩️ Comment retourner un produit ?</p>
+                <p class="answer">Contactez le support avec votre numéro de commande.</p>
+            </div>
+        </div>
+
+        <div class="chatbot-footer">
+            <input id="chatbot-input" placeholder="Posez une question…" />
+            <button id="chatbot-send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+</body>
+</html>

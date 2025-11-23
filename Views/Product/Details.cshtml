@@ -1,0 +1,346 @@
+﻿@model WebApplication2.Models.Product
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Name;
+    var photoPath = "~/images/" + (Model.Image ?? "noimage.jpg");
+
+    // Calcul moyenne + nombre d'avis
+    var approvedReviews = Model.Reviews?.Where(r => r.IsApproved).ToList() ?? new List<WebApplication2.Models.Review>();
+    var averageRating = approvedReviews.Any() ? approvedReviews.Average(r => r.Rating) : 0.0;
+    var reviewCount = approvedReviews.Count;
+}
+
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-dark">
+            <i class="fas fa-box-open text-success me-3"></i>
+            Détails du produit
+        </h1>
+        <p class="lead text-muted">Tout savoir sur <strong>@Model.Name</strong></p>
+    </div>
+
+    <div class="row g-5">
+        <!-- Image + Stock -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px; overflow: hidden;">
+                <div class="position-relative">
+                    <img src="@photoPath"
+                         asp-append-version="true"
+                         class="img-fluid w-100"
+                         style="height: 400px; object-fit: contain; background: #f8fdf9;"
+                         alt="@Model.Name">
+                    <!-- Badge stock -->
+                    <div class="position-absolute top-0 end-0 p-3">
+                        @if (Model.QteStock > 0)
+                        {
+                            <span class="badge bg-success fs-5 px-3 py-2">
+                                <i class="fas fa-check-circle me-1"></i>
+                                @Model.QteStock en stock
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-5 px-3 py-2">
+                                <i class="fas fa-times-circle me-1"></i>
+                                Rupture
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Infos produit -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-5">
+                    <!-- Nom -->
+                    <h2 class="fw-bold text-dark mb-3">@Model.Name</h2>
+
+                    <!-- Étoiles + Avis -->
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= averageRating)
+                                {
+                                    <i class="fas fa-star text-warning"></i>
+                                }
+                                else if (i - 0.5 <= averageRating)
+                                {
+                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star text-warning"></i>
+                                }
+                            }
+                        </div>
+                        <span class="text-muted small">
+                            <strong>@averageRating.ToString("0.0")</strong> (@reviewCount avis)
+                        </span>
+                    </div>
+
+                    <!-- Catégorie -->
+                    <p class="mb-4">
+                        <span class="badge bg-light text-success border border-success px-3 py-2 fs-6">
+                            <i class="fas fa-tag me-2"></i>
+                            @Model.Category.CategoryName
+                        </span>
+                    </p>
+
+                    <!-- Prix -->
+                    <div class="d-flex align-items-center mb-4">
+                        <span class="h1 fw-bold text-success mb-0">@Model.Price.ToString("F2") TND</span>
+                        <span class="text-muted ms-3 small">HT</span>
+                    </div>
+
+                    <!-- Quantité -->
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">
+                            <i class="fas fa-box me-2"></i>
+                            <strong>Quantité disponible :</strong>
+                        </p>
+                        <p class="h4 fw-semibold text-dark">@Model.QteStock unités</p>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-5 p-4 bg-light rounded-3">
+                        <h5 class="fw-600 text-success mb-3">
+                            <i class="fas fa-info-circle me-2"></i> Description
+                        </h5>
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            <p class="text-muted lh-lg mb-0">@Model.Description</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted fst-italic mb-0">Aucune description disponible.</p>
+                        }
+                    </div>
+
+                    <!-- Boutons -->
+                    <div class="d-grid d-md-flex gap-3">
+                        @if (Model.QteStock > 0)
+                        {
+                            <a asp-controller="Panier"
+                               asp-action="AddProduct"
+                               asp-route-id="@Model.ProductId"
+                               class="btn btn-success btn-lg flex-fill d-flex align-items-center justify-content-center shadow-sm"
+                               style="height: 56px; border-radius: 14px;">
+                                <i class="fas fa-cart-plus me-2"></i>
+                                Ajouter au panier
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-lg flex-fill" disabled>
+                                <i class="fas fa-ban me-2"></i>
+                                Indisponible
+                            </button>
+                        }
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg flex-fill d-flex align-items-center justify-content-center"
+                           style="height: 56px; border-radius: 14px;">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour à la liste
+                        </a>
+                    </div>
+
+                    <!-- Lien Admin -->
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <div class="mt-4 pt-4 border-top">
+                            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="text-primary small">
+                                <i class="fas fa-edit me-1"></i> Modifier ce produit
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMULAIRE D'AVIS -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var hasReviewed = approvedReviews.Any(r => r.UserId == currentUser.Id);
+
+        <div class="row mt-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">
+                            <i class="fas fa-comment-dots me-2"></i> Laisser un avis
+                        </h5>
+
+                        @if (TempData["ReviewSuccess"] != null)
+                        {
+                            <div class="alert alert-success small">@TempData["ReviewSuccess"]</div>
+                        }
+                        @if (TempData["ReviewError"] != null)
+                        {
+                            <div class="alert alert-warning small">@TempData["ReviewError"]</div>
+                        }
+
+                        @if (!hasReviewed)
+                        {
+                            <form asp-controller="Review" asp-action="Add" method="post" class="mt-3">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@Model.ProductId" />
+
+                                <!-- Étoiles -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-600">Votre note</label>
+                                    <div class="star-rating">
+                                        @for (int i = 5; i >= 1; i--)
+                                        {
+                                            <input type="radio" name="rating" value="@i" id="star-@i" required />
+                                            <label for="star-@i" title="@i étoile(s)">
+                                                <i class="fas fa-star"></i>
+                                            </label>
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Commentaire -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-600">Votre avis</label>
+                                    <textarea name="comment" class="form-control" rows="3"
+                                      placeholder="Partagez votre expérience..." required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane me-2"></i> Envoyer
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mt-3">
+                                <i class="fas fa-check text-success"></i> Vous avez déjà laissé un avis.
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-5">
+            <i class="fas fa-info-circle"></i>
+            <a asp-controller="Account" asp-action="Login" class="alert-link">Connectez-vous</a> pour laisser un avis.
+        </div>
+    }
+
+    <!-- AVIS EXISTANTS -->
+    @if (approvedReviews.Any())
+    {
+        <div class="row mt-5">
+            <div class="col-12">
+                <h4 class="mb-4 text-success">
+                    <i class="fas fa-comments me-2"></i> Avis clients (@reviewCount)
+                </h4>
+
+                @foreach (var review in approvedReviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body py-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>@review.User.UserName</strong>
+                                    <small class="text-muted ms-2">
+                                        @review.CreatedAt.ToString("dd MMM yyyy à HH:mm")
+                                    </small>
+                                </div>
+                                <div class="star-rating small">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="@(i <= review.Rating ? "fas" : "far") fa-star text-warning"></i>
+                                    }
+                                </div>
+                            </div>
+                            <p class="mt-2 mb-0 text-muted">@review.Comment</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <style>
+        :root {
+            --client-primary: #10b981;
+            --client-bg: #f8fdf9;
+        }
+
+        body {
+            background: var(--client-bg) !important;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15) !important;
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--client-primary), #059669);
+            border: none;
+        }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, #059669, #047857);
+                transform: translateY(-2px);
+            }
+
+        .badge.bg-success, .badge.bg-danger {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        img {
+            transition: transform 0.4s ease;
+        }
+
+            img:hover {
+                transform: scale(1.05);
+            }
+
+        /* ÉTOILES INTERACTIVES */
+        .star-rating {
+            display: flex;
+            gap: 4px;
+            font-size: 1.4rem;
+            direction: rtl;
+            unicode-bidi: bidi-override;
+        }
+
+            .star-rating input {
+                display: none;
+            }
+
+            .star-rating label {
+                cursor: pointer;
+                color: #ddd;
+                transition: color 0.2s;
+            }
+
+                .star-rating input:checked ~ label,
+                .star-rating label:hover,
+                .star-rating label:hover ~ label {
+                    color: #f59e0b;
+                }
+
+            .star-rating.small {
+                font-size: 1rem;
+            }
+    </style>
+}

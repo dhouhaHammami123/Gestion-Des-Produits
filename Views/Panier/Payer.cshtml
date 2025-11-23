@@ -1,0 +1,29 @@
+﻿@model WebApplication2.Models.Order
+
+<div class="container py-5">
+    <div class="text-center">
+        <div class="card mx-auto shadow-lg" style="max-width: 600px;">
+            <div class="card-header bg-success text-white py-4">
+                <h3>Paiement Commande #@Model.Id</h3>
+            </div>
+            <div class="card-body p-5">
+                <h1 class="text-success mb-4">@Model.TotalAmount TND</h1>
+                <p class="lead">Simulation de paiement sécurisé</p>
+                <div class="alert alert-info">
+                </div>
+
+                <form asp-action="ConfirmerPaiement" asp-route-orderId="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-success btn-lg px-5">
+                        <i class="fas fa-check"></i> Confirmer le paiement
+                    </button>
+                </form>
+
+                <div class="mt-4">
+                    <img src="https://img.icons8.com/color/48/visa.png" alt="Visa" />
+                    <img src="https://img.icons8.com/color/48/mastercard.png" alt="Mastercard" />
+                    <small class="d-block text-muted mt-3">100 % sécurisé</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

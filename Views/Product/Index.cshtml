@@ -1,0 +1,171 @@
+﻿@model IEnumerable<WebApplication2.Models.Product>
+@{
+    ViewData["Title"] = "Nos Produits";
+    var categoryId = ViewBag.CategoryId as int?;
+    var currentPage = ViewBag.CurrentPage as int? ?? 1;
+    var totalPages = ViewBag.TotalPages as int? ?? 1;
+}
+
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-dark">
+            <i class="fas fa-store text-success me-3"></i>
+            Nos Produits
+        </h1>
+        <p class="lead text-muted">Découvrez notre sélection de qualité</p>
+    </div>
+
+    <!-- Bouton Créer (uniquement Admin) -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="text-end mb-4">
+            <a asp-action="Create" asp-controller="Product" class="btn btn-success btn-lg shadow-sm">
+                <i class="fas fa-plus-circle me-2"></i> Créer un produit
+            </a>
+        </div>
+    }
+
+    <!-- Grille de produits -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        @foreach (var product in Model)
+        {
+            var photoPath = "~/images/" + (product.Image ?? "noimage.jpg");
+
+            <div class="col">
+                <div class="card h-100 product-card border-0 shadow-sm hover-lift" style="border-radius: 18px; overflow: hidden;">
+                    <!-- Image -->
+                    <div class="position-relative overflow-hidden" style="height: 220px;">
+                        <img src="@photoPath"
+                             asp-append-version="true"
+                             class="card-img-top w-100 h-100"
+                             style="object-fit: contain; transition: transform 0.4s;"
+                             alt="@product.Name">
+                        <div class="position-absolute top-0 end-0 p-3">
+                            <span class="badge bg-success fs-6">@product.QteStock en stock</span>
+                        </div>
+                    </div>
+
+                    <!-- Corps -->
+                    <div class="card-body d-flex flex-column p-4">
+                        <h5 class="card-title fw-bold text-dark mb-2">@product.Name</h5>
+                        <p class="text-muted small mb-1">
+                            <i class="fas fa-tag text-success me-1"></i>
+                            @product.Category.CategoryName
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="h4 fw-bold text-success mb-0">@product.Price.ToString("F2") TND</span>
+                            <span class="text-muted small">
+                                <i class="fas fa-box me-1"></i>@product.QteStock unités
+                            </span>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="mt-auto d-grid gap-2 d-md-flex">
+                            <a asp-controller="Product"
+                               asp-action="Details"
+                               asp-route-id="@product.ProductId"
+                               class="btn btn-outline-primary flex-fill">
+                                <i class="fas fa-eye me-1"></i> Voir
+                            </a>
+                            <a asp-controller="Panier"
+                               asp-action="AddProduct"
+                               asp-route-id="@product.ProductId"
+                               class="btn btn-success flex-fill shadow-sm">
+                                <i class="fas fa-cart-plus me-1"></i> Ajouter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-categoryId="@categoryId">
+                        Précédent
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-categoryId="@categoryId">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-categoryId="@categoryId">
+                        Suivant
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Effet hover sur les cartes
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.querySelector('img').style.transform = 'scale(1.08)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.querySelector('img').style.transform = 'scale(1)';
+            });
+        });
+    </script>
+
+    <style>
+        :root {
+            --client-primary: #10b981; /* Vert boutique */
+            --client-secondary: #059669;
+            --client-bg: #f8fdf9;
+        }
+
+        body {
+            background: var(--client-bg) !important;
+        }
+
+        .product-card {
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+            .product-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15) !important;
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--client-primary), var(--client-secondary));
+            border: none;
+        }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, var(--client-secondary), #047857);
+                transform: translateY(-2px);
+            }
+
+        .badge.bg-success {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+        }
+
+        .pagination .page-item.active .page-link {
+            background: var(--client-primary);
+            border-color: var(--client-primary);
+        }
+
+        .card-img-top {
+            background: #f1f8f5;
+        }
+    </style>
+}

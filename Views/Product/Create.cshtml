@@ -1,0 +1,201 @@
+﻿@model WebApplication2.ViewModels.CreateViewModel
+@{
+    ViewData["Title"] = "Créer un produit";
+}
+
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="fas fa-plus-circle text-primary me-3"></i>
+                Créer un nouveau produit
+            </h2>
+            <p class="text-muted mb-0">Ajoutez un produit à votre catalogue</p>
+        </div>
+        <a asp-action="Index" asp-controller="Product" class="btn btn-outline-secondary d-flex align-items-center">
+            <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+
+            <!-- Carte principale -->
+            <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="fas fa-box me-2"></i>
+                        Formulaire de création
+                    </h4>
+                </div>
+
+                <div class="card-body p-5">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Messages d'erreur -->
+                        <div asp-validation-summary="All" class="alert alert-danger rounded-3 mb-4" role="alert" style="display: none;"></div>
+
+                        <div class="row g-4">
+                            <!-- Colonne 1 -->
+                            <div class="col-md-6">
+                                <!-- Nom -->
+                                <div class="mb-4">
+                                    <label asp-for="Name" class="form-label fw-semibold text-dark">
+                                        <i class="fas fa-tag text-primary me-1"></i> Nom du produit
+                                    </label>
+                                    <input asp-for="Name" class="form-control form-control-lg shadow-sm"
+                                           style="border-radius: 14px;" placeholder="Ex: Pizza Margherita">
+                                    <span asp-validation-for="Name" class="text-danger small mt-1"></span>
+                                </div>
+
+                                <!-- Prix -->
+                                <div class="mb-4">
+                                    <label asp-for="Price" class="form-label fw-semibold text-dark">
+                                        <i class="fas fa-coins text-warning me-1"></i> Prix (TND)
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="Price" class="form-control form-control-lg shadow-sm"
+                                               style="border-radius: 14px 0 0 14px;" placeholder="30.00">
+                                        <span class="input-group-text bg-light" style="border-radius: 0 14px 14px 0;">TND</span>
+                                    </div>
+                                    <span asp-validation-for="Price" class="text-danger small mt-1"></span>
+                                </div>
+                            </div>
+
+                            <!-- Colonne 2 -->
+                            <div class="col-md-6">
+                                <!-- Quantité -->
+                                <div class="mb-4">
+                                    <label asp-for="QteStock" class="form-label fw-semibold text-dark">
+                                        <i class="fas fa-boxes text-success me-1"></i> Quantité en stock
+                                    </label>
+                                    <input asp-for="QteStock" class="form-control form-control-lg shadow-sm"
+                                           style="border-radius: 14px;" placeholder="50">
+                                    <span asp-validation-for="QteStock" class="text-danger small mt-1"></span>
+                                </div>
+
+                                <!-- Catégorie -->
+                                <div class="mb-4">
+                                    <label asp-for="CategoryId" class="form-label fw-semibold text-dark">
+                                        <i class="fas fa-folder text-info me-1"></i> Catégorie
+                                    </label>
+                                    <select asp-for="CategoryId" class="form-select form-select-lg shadow-sm"
+                                            asp-items="ViewBag.CategoryId" style="border-radius: 14px;">
+                                        <option value="">-- Choisir une catégorie --</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small mt-1"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload d'image -->
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold text-dark">
+                                    <i class="fas fa-image text-secondary me-1"></i> Photo du produit
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="ImagePath" class="form-control form-control-lg shadow-sm"
+                                           id="imageInput" type="file" accept="image/*"
+                                           style="border-radius: 14px 0 0 14px;">
+                                    <label class="input-group-text bg-light" for="imageInput"
+                                           id="fileLabel" style="border-radius: 0 14px 14px 0; cursor: pointer;">
+                                        <i class="fas fa-camera"></i>
+                                    </label>
+                                </div>
+                                <small class="text-muted">Formats : JPG, PNG (max 2 Mo)</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div id="imagePreviewContainer" class="d-flex justify-content-center align-items-center"
+                                     style="width: 120px; height: 120px; border: 2px dashed #ced4da; border-radius: 16px; background: #f8f9fa;">
+                                    <small class="text-muted">Aperçu</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex gap-3 justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 d-flex align-items-center shadow-sm"
+                                    style="border-radius: 14px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none;">
+                                <i class="fas fa-plus me-2"></i>
+                                Créer le produit
+                            </button>
+                            <a asp-action="Index" asp-controller="Product" class="btn btn-outline-secondary btn-lg px-5">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+            const $input = $('#imageInput');
+            const $label = $('#fileLabel');
+            const $preview = $('#imagePreviewContainer');
+
+            $input.on('change', function () {
+                const file = this.files[0];
+                if (file) {
+                    // Mise à jour du label
+                    $label.html(`<i class="fas fa-check text-success me-1"></i> ${file.name.split('\\').pop()}`);
+
+                    // Prévisualisation
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        $preview.html(`
+                            <img src="${e.target.result}" class="img-thumbnail shadow-sm"
+                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 14px;">
+                        `);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    $label.html('<i class="fas fa-camera"></i>');
+                    $preview.html('<small class="text-muted">Aperçu</small>');
+                }
+            });
+
+            // Afficher les erreurs de validation
+            const summary = document.querySelector("[asp-validation-summary]");
+            if (summary && summary.innerText.trim()) {
+                summary.style.display = "block";
+            }
+        });
+    </script>
+
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #4361ee, #3f37c9) !important;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4361ee !important;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25) !important;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3) !important;
+        }
+
+        #imagePreviewContainer {
+            transition: all 0.3s ease;
+        }
+
+            #imagePreviewContainer:hover {
+                border-color: #4361ee;
+            }
+    </style>
+}

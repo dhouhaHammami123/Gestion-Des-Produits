@@ -1,0 +1,12 @@
+﻿<div class="container py-5 text-center">
+    <i class="fas fa-check-circle text-success" style="font-size: 100px;"></i>
+    <h1 class="mt-4 text-success">Paiement accepté !</h1>
+    @if (ViewBag.OrderId != null)
+    {
+        <p class="lead">Votre commande <strong>#@ViewBag.OrderId</strong> est confirmée.</p>
+    }
+    <p class="lead">Merci pour votre achat !</p>
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg mt-4">
+        Retour à l'accueil
+    </a>
+</div>

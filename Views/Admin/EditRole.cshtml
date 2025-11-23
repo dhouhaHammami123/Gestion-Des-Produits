@@ -1,0 +1,166 @@
+﻿@model WebApplication2.ViewModels.EditRoleViewModel
+@{
+    ViewData["Title"] = "Modifier le rôle";
+    var roleId = Model.Id;
+    var roleName = Model.RoleName;
+}
+
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="fas fa-edit text-primary me-3"></i>
+                Modifier le rôle
+            </h2>
+            <p class="text-muted mb-0">
+                Mise à jour du nom et gestion des utilisateurs pour <strong class="text-primary">@roleName</strong>
+            </p>
+        </div>
+        <a asp-action="ListRoles" class="btn btn-outline-secondary d-flex align-items-center">
+            <i class="fas fa-arrow-left me-2"></i> Retour
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Formulaire de modification du rôle -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-user-tag me-2"></i>
+                        Informations du rôle
+                    </h5>
+                </div>
+                <div class="card-body p-5">
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <!-- ID du rôle (désactivé) -->
+                        <div class="mb-4">
+                            <label asp-for="Id" class="form-label fw-semibold text-muted small">ID du rôle</label>
+                            <input asp-for="Id" disabled class="form-control form-control-lg bg-light" style="border-radius: 12px;" />
+                        </div>
+
+                        <!-- Nom du rôle -->
+                        <div class="mb-4">
+                            <label asp-for="RoleName" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-tag text-primary me-1"></i> Nom du rôle
+                            </label>
+                            <input asp-for="RoleName"
+                                   class="form-control form-control-lg shadow-sm"
+                                   placeholder="Ex: Administrateur, Modérateur..."
+                                   style="border-radius: 12px; border: 1px solid #ced4da; transition: all 0.3s;"
+                                   onfocus="this.style.borderColor='#4361ee'; this.style.boxShadow='0 0 0 0.2rem rgba(67,97,238,.25)'"
+                                   onblur="this.style.borderColor='#ced4da'; this.style.boxShadow='none'">
+                            <span asp-validation-for="RoleName" class="text-danger small mt-1"></span>
+                        </div>
+
+                        <!-- Messages d'erreur -->
+                        <div asp-validation-summary="All" class="alert alert-danger rounded-3 mb-4" role="alert" style="display: none;"></div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill d-flex align-items-center justify-content-center shadow-sm"
+                                    style="border-radius: 12px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none;">
+                                <i class="fas fa-save me-2"></i>
+                                Mettre à jour
+                            </button>
+                            <a asp-action="ListRoles" class="btn btn-outline-secondary btn-lg flex-fill d-flex align-items-center justify-content-center">
+                                Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des utilisateurs + bouton gestion -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold text-dark">
+                        <i class="fas fa-users text-primary me-2"></i>
+                        Utilisateurs dans ce rôle
+                    </h5>
+                    <span class="badge bg-primary fs-6">@Model.Users.Count()</span>
+                </div>
+
+                <div class="card-body p-0">
+                    @if (Model.Users.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var user in Model.Users)
+                            {
+                                <div class="list-group-item px-4 py-3 d-flex align-items-center">
+                                    <div class="avatar avatar-sm bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center">
+                                        <span class="fw-bold">@user[0]</span>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <div class="fw-semibold text-dark">@user</div>
+                                        <small class="text-muted">Membre actif</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-user-slash fa-3x mb-3 opacity-25"></i>
+                            <p class="mb-0">Aucun utilisateur</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer bg-white border-0 py-4 px-4">
+                    <a asp-controller="Admin"
+                       asp-action="EditUsersInRole"
+                       asp-route-roleId="@Model.Id"
+                       class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center shadow-sm"
+                       style="border-radius: 12px; height: 50px;">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Gérer les utilisateurs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Afficher les erreurs de validation
+        document.addEventListener("DOMContentLoaded", function () {
+            const summary = document.querySelector("[asp-validation-summary]");
+            if (summary && summary.innerText.trim()) {
+                summary.style.display = "block";
+            }
+        });
+    </script>
+
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #4361ee, #3f37c9) !important;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3) !important;
+        }
+
+        .form-control:focus {
+            border-color: #4361ee !important;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25) !important;
+        }
+    </style>
+}

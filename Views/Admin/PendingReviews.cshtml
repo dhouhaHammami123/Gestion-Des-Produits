@@ -1,0 +1,26 @@
+﻿@model List<WebApplication2.Models.Review>
+
+<div class="container mt-5">
+    <h2>Avis en attente (@Model.Count)</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Aucun avis en attente.</p>
+    }
+
+    @foreach (var r in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <p><strong>@r.User.UserName</strong> sur <strong>@r.Product.Name</strong></p>
+                <p>Note : @r.Rating / 5</p>
+                <p>"@r.Comment"</p>
+
+                <form asp-controller="Review" asp-action="Approve" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@r.ReviewId" />
+                    <button class="btn btn-success btn-sm">Approuver</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

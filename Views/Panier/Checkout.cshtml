@@ -1,0 +1,185 @@
+﻿@model WebApplication2.ViewModels.OrderViewModel
+@{
+    ViewData["Title"] = "Passer la commande";
+}
+
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-dark">
+            <i class="fas fa-credit-card text-success me-3"></i>
+            Passer la commande
+        </h1>
+        <p class="lead text-muted">Finalisez votre achat en toute sécurité</p>
+    </div>
+
+    <div class="row g-5">
+        <!-- Formulaire de commande -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px; overflow: hidden;">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-truck me-2"></i>
+                        Informations de livraison
+                    </h5>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Messages -->
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger rounded-3 mb-4" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                @TempData["ErrorMessage"]
+                            </div>
+                        }
+              
+
+                        <!-- Adresse -->
+                        <div class="mb-4">
+                            <label for="Address" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                Adresse de livraison
+                            </label>
+                            <input type="text" class="form-control form-control-lg shadow-sm"
+                                   id="Address" name="Address" value="@Model.Address"
+                                   placeholder="Ex: 123 Rue de la Paix, Tunis" required
+                                   style="border-radius: 14px;">
+                        </div>
+
+                        <!-- Méthode de paiement -->
+                        <div class="mb-4">
+                            <label for="PaymentMethod" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-credit-card text-warning me-2"></i>
+                                Méthode de paiement
+                            </label>
+                            <select class="form-select form-select-lg shadow-sm"
+                                    id="PaymentMethod" name="PaymentMethod"
+                                    style="border-radius: 14px;">
+                                <option value="CreditCard" selected>Carte de crédit</option>
+                                <option value="Paypal">PayPal</option>
+                            </select>
+                        </div>
+
+                        <!-- Montant total (caché) -->
+                        <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+                        @for (int i = 0; i < Model.CartItems.Count; i++)
+                        {
+                            <input type="hidden" name="CartItems[@i].ProductName" value="@Model.CartItems[i].ProductName" />
+                            <input type="hidden" name="CartItems[@i].Quantity" value="@Model.CartItems[i].Quantity" />
+                            <input type="hidden" name="CartItems[@i].Price" value="@Model.CartItems[i].Price" />
+                        }
+
+                        <!-- Bouton -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm d-flex align-items-center justify-content-center"
+                                    style="height: 56px; border-radius: 14px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none;">
+                                <i class="fas fa-lock me-2"></i>
+                                Passer la commande
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résumé du panier (facture) -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px; border-radius: 20px;">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-receipt me-2"></i>
+                        Votre panier
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-borderless mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 py-3">Nom du produit</th>
+                                <th class="text-center py-3">Quantité</th>
+                                <th class="text-center py-3">Prix Unitaire</th>
+                                <th class="text-end pe-4 py-3">Total Ligne</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <tr class="border-bottom">
+                                    <td class="ps-4 py-3 fw-medium">@item.ProductName</td>
+                                    <td class="text-center py-3">@item.Quantity</td>
+                                    <td class="text-center py-3">@item.Price.ToString("F2") TND</td>
+                                    <td class="text-end pe-4 py-3 fw-bold text-success">
+                                        @(item.Price* item.Quantity).ToString("F2") TND
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-light p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 fw-bold mb-0">Montant total :</span>
+                        <span class="h4 fw-bold text-success mb-0">@Model.TotalAmount.ToString("F2") TND</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <style>
+        :root {
+            --client-primary: #10b981;
+            --client-bg: #f8fdf9;
+            --admin-primary: #4361ee;
+        }
+
+        body {
+            background: var(--client-bg) !important;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--admin-primary) !important;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25) !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--admin-primary), #3f37c9);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #3f37c9, #312e81);
+                transform: translateY(-2px);
+            }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15) !important;
+            }
+
+        .table th {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+
+        .table td {
+            vertical-align: middle;
+            font-size: 1rem;
+        }
+
+        .sticky-top {
+            z-index: 10;
+        }
+    </style>
+}

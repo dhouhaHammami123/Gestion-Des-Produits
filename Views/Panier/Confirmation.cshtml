@@ -1,0 +1,203 @@
+﻿@model WebApplication2.Models.Order
+@{
+    ViewData["Title"] = "Commande validée";
+    var order = Model;
+}
+
+<div class="container py-5">
+    <!-- En-tête de succès -->
+    <div class="text-center mb-5">
+        <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle mb-4"
+             style="width: 90px; height: 90px; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);">
+            <i class="fas fa-check fa-2x"></i>
+        </div>
+        <h1 class="display-5 fw-bold text-dark">
+            Votre commande a été validée avec succès !
+        </h1>
+        <div class="text-center my-5">
+            <a href="@Url.Action("Payer", "Panier", new { orderId = Model.Id })"
+               class="btn btn-success btn-lg px-5 shadow">
+                <i class="fas fa-credit-card me-3"></i>
+                Payer maintenant @Model.TotalAmount TND
+            </a>
+            <p class="text-muted small mt-3">
+                Simulation de paiement sécurisé (évaluation)
+            </p>
+        </div>
+        <p class="lead text-muted">
+            Merci pour votre achat, <strong>@order.CustomerName</strong> ! Votre commande a bien été enregistrée.
+        </p>
+    </div>
+
+    <!-- Carte principale : Récapitulatif -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-lg" style="border-radius: 22px; overflow: hidden;">
+                <div class="card-header bg-success text-white py-4 text-center">
+                    <h3 class="mb-0 fw-bold">
+                        <i class="fas fa-receipt me-2"></i>
+                        Récapitulatif de votre commande
+                    </h3>
+                </div>
+                <div class="card-body p-5 bg-light">
+                    <div class="row g-4">
+                        <!-- Infos principales -->
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <p class="mb-1 text-muted small text-uppercase fw-semibold">Numéro de commande</p>
+                                <p class="h5 fw-bold text-dark mb-0">#@order.Id</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <p class="mb-1 text-muted small text-uppercase fw-semibold">Date de commande</p>
+                                <p class="h5 fw-bold text-dark mb-0">
+                                    @order.OrderDate.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                                    à @order.OrderDate.ToString("HH:mm")
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <p class="mb-1 text-muted small text-uppercase fw-semibold">Adresse de livraison</p>
+                                <p class="h6 fw-medium text-dark mb-0">@order.Address</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                <p class="mb-1 text-muted small text-uppercase fw-semibold">Méthode de paiement</p>
+                                <p class="h6 fw-medium text-success mb-0">
+                                    <i class="fas fa-credit-card me-1"></i>
+                                    
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Montant total -->
+                    <hr class="my-4 border-secondary">
+                    <div class="d-flex justify-content-between align-items-center bg-white p-4 rounded-3 shadow-sm">
+                        <span class="h4 fw-bold text-dark mb-0">Montant total payé :</span>
+                        <span class="h3 fw-bold text-success mb-0">@order.TotalAmount.ToString("F2") TND</span>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-5">
+                        <a href="~/Product/Index" class="btn btn-outline-secondary btn-lg px-5 d-flex align-items-center justify-content-center shadow-sm"
+                           style="height: 56px; border-radius: 14px;">
+                            <i class="fas fa-store me-2"></i>
+                            Continuer mes achats
+                        </a>
+                        <a href="~/Panier/DownloadInvoice/@order.Id" class="btn btn-success btn-lg px-5 d-flex align-items-center justify-content-center shadow-sm"
+                           style="height: 56px; border-radius: 14px; background: linear-gradient(135deg, #10b981, #059669); border: none;">
+                            <i class="fas fa-file-pdf me-2"></i>
+                            Télécharger la facture (PDF)
+                        </a>
+                    </div>
+
+                    <!-- Message de suivi -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            Un e-mail de confirmation a été envoyé à <strong>@User.Identity.Name</strong>.
+                            Vous recevrez une notification dès que votre colis sera expédié.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section produits commandés (optionnel) -->
+    @if (ViewBag.OrderItems != null && ViewBag.OrderItems.Count > 0)
+    {
+        <div class="mt-5">
+            <h4 class="text-center fw-bold mb-4">Articles commandés</h4>
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                @foreach (var item in ViewBag.OrderItems)
+                {
+                    var imgPath = "~/images/" + (item.Image ?? "noimage.jpg");
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm" style="border-radius: 16px;">
+                            <div class="row g-0">
+                                <div class="col-4">
+                                    <img src="@imgPath" asp-append-version="true"
+                                         class="img-fluid rounded-start" style="height: 100%; object-fit: cover;" alt="@item.Name">
+                                </div>
+                                <div class="col-8">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title fw-bold mb-1">@item.Name</h6>
+                                        <p class="text-success small mb-1">@item.Price TND × @item.Quantity</p>
+                                        <p class="fw-semibold text-dark mb-0">
+                                            @(item.Price* item.Quantity) TND
+                                        </p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Optionnel : animation au chargement
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.opacity = "0";
+                card.style.transform = "translateY(20px)";
+                setTimeout(() => {
+                    card.style.transition = "all 0.6s ease";
+                    card.style.opacity = "1";
+                    card.style.transform = "translateY(0)";
+                }, 100);
+            });
+        });
+    </script>
+
+    <style>
+        :root {
+            --client-primary: #10b981;
+            --client-bg: #f8fdf9;
+        }
+
+        body {
+            background: var(--client-bg) !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            transition: all 0.4s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 40px rgba(16, 185, 129, 0.2) !important;
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--client-primary), #059669);
+            border: none;
+        }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, #059669, #047857);
+                transform: translateY(-2px);
+            }
+
+        .bg-light {
+            background-color: #f8f9fa !important;
+        }
+
+        .text-success {
+            color: var(--client-primary) !important;
+        }
+
+        .shadow-lg {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+        }
+    </style>
+}

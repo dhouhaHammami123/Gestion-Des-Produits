@@ -1,0 +1,163 @@
+﻿@model WebApplication2.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Créer un compte administrateur";
+}
+
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <div class="row justify-content-center w-100">
+        <div class="col-lg-5 col-md-7 col-sm-9">
+            <!-- Carte d'inscription -->
+            <div class="card border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
+                <!-- En-tête -->
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="bg-white rounded-circle p-3 shadow-sm" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user-plus text-primary" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <h3 class="mb-0 fw-bold">Créer un compte</h3>
+                    <p class="mb-0 opacity-75 small">Rejoignez l'équipe </p>
+                </div>
+
+                <!-- Corps -->
+                <div class="card-body p-5">
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+
+                       
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-envelope text-primary me-1"></i> Adresse e-mail
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-at text-muted"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control form-control-lg shadow-sm border-start-0"
+                                       placeholder="admin@votreentreprise.com" style="border-radius: 0 14px 14px 0;" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Mot de passe -->
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-lock text-primary me-1"></i> Mot de passe
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-key text-muted"></i>
+                                </span>
+                                <input asp-for="Password" class="form-control form-control-lg shadow-sm border-start-0"
+                                       placeholder="Min. 8 caractères, 1 majuscule, 1 chiffre" style="border-radius: 0 14px 14px 0;" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Confirmation mot de passe -->
+                        <div class="mb-4">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-lock text-primary me-1"></i> Confirmer le mot de passe
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-redo text-muted"></i>
+                                </span>
+                                <input asp-for="ConfirmPassword" class="form-control form-control-lg shadow-sm border-start-0"
+                                       placeholder="Répétez le mot de passe" style="border-radius: 0 14px 14px 0;" />
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Bouton -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm d-flex align-items-center justify-content-center"
+                                    style="height: 56px; border-radius: 14px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none; font-weight: 600;">
+                                <i class="fas fa-user-check me-2"></i>
+                                Créer le compte
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Lien de connexion -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            Déjà un compte ?
+                            <a asp-action="Login" asp-controller="Account" class="text-decoration-none text-primary fw-medium">
+                                Se connecter
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pied de page -->
+            <div class="text-center mt-4">
+                <p class="text-muted small">
+                    © 2025 <strong>MonEcommerce</strong> • Tunis, Tunisie
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <style>
+        :root {
+            --admin-primary: #4361ee;
+            --admin-bg: #f8f9ff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0eafc, #cfdef3) !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            transition: all 0.4s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 25px 50px rgba(67, 97, 238, 0.25) !important;
+            }
+
+        .form-control:focus, .form-check-input:focus {
+            border-color: var(--admin-primary) !important;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25) !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--admin-primary), #3f37c9);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #3f37c9, #312e81);
+                transform: translateY(-2px);
+            }
+
+        .input-group-text {
+            background-color: #f8f9fa !important;
+        }
+
+
+
+        {
+            padding: 1.5rem !important;
+        }
+
+        .btn-lg {
+            font-size: 1rem !important;
+        }
+
+        }
+    </style>
+}

@@ -1,0 +1,79 @@
+﻿@model WebApplication2.ViewModels.CreateRoleViewModel
+@{
+    ViewData["Title"] = "Créer un nouveau rôle";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+
+            <!-- Carte principale -->
+            <div class="card shadow-lg border-0" style="border-radius: 16px; overflow: hidden;">
+                <!-- En-tête de la carte -->
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-user-shield fa-2x me-3"></i>
+                        <div>
+                            <h4 class="mb-0 fw-bold">Créer un nouveau rôle</h4>
+                            <small>Définissez un nom unique pour le rôle</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corps de la carte -->
+                <div class="card-body p-5">
+
+                    <!-- Messages d'erreur -->
+                    <div asp-validation-summary="All" class="alert alert-danger rounded-3 mb-4" role="alert" style="display: none;"></div>
+
+                    <form asp-action="CreateRole" method="post">
+
+                        <!-- Champ : Nom du rôle -->
+                        <div class="mb-4">
+                            <label asp-for="RoleName" class="form-label fw-semibold text-dark">
+                                <i class="fas fa-tag me-1"></i> Nom du rôle
+                            </label>
+                            <input asp-for="RoleName"
+                                   class="form-control form-control-lg shadow-sm"
+                                   placeholder="Ex: Administrateur, Modérateur..."
+                                   style="border-radius: 12px; border: 1px solid #ced4da; transition: all 0.3s;"
+                                   onfocus="this.style.borderColor='#4361ee'; this.style.boxShadow='0 0 0 0.2rem rgba(67,97,238,.25)'"
+                                   onblur="this.style.borderColor='#ced4da'; this.style.boxShadow='none'">
+                            <span asp-validation-for="RoleName" class="text-danger small mt-1"></span>
+                        </div>
+
+                        <!-- Bouton -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm d-flex align-items-center justify-content-center"
+                                    style="border-radius: 12px; height: 50px; background: linear-gradient(135deg, #4361ee, #3f37c9); border: none; transition: all 0.3s;">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                Créer le rôle
+                            </button>
+                        </div>
+
+                        <!-- Lien retour -->
+                        <div class="text-center mt-3">
+                            <a asp-action="ListRoles" class="text-muted small">
+                                <i class="fas fa-arrow-left me-1"></i> Retour à la liste
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Afficher les erreurs de validation
+        document.addEventListener("DOMContentLoaded", function () {
+            const summary = document.querySelector("[asp-validation-summary]");
+            if (summary && summary.innerText.trim()) {
+                summary.style.display = "block";
+            }
+        });
+    </script>
+}
